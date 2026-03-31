@@ -1,8 +1,19 @@
 /* WEBWORKER */
 
+var totalWins = 0;
+var totalLosses = 0;
+var g_tmpLists = [];
+var g_tmpRowLists = [];
+for (var i = 0; i < 50; i++) {
+    g_tmpLists.push([0,0,0,0,0,0,0,0]);
+    g_tmpRowLists.push([0,0,0,0,0,0,0,0]);
+}
+
+
+
 self.onmessage = function(e) {  
-	var totalWins = 0;
-	var totalLosses = 0;   
+	totalWins = 0;
+	totalLosses = 0;
 	var aiIterations = e.data[1][0];
 	var board = e.data;
 	board[1][0] = 0;
@@ -15,13 +26,14 @@ self.onmessage = function(e) {
 
 function aiMoveManager(tmpBoard, tmpIterations)
 {
-	var tmpList = [-1,0,0,0,0,0,0,0];
+	var tmpList = g_tmpLists[tmpIterations];
+
 	tmpList = eliminateFullColumns(tmpBoard, tmpList); /* list of columns available for moving into */
 	var tmpRatioList = [0,0,0,0,0,0,0,0];
     	if (tmpList[1] === -1 && tmpList[2] === -1 && tmpList[3] === -1 && tmpList[4] === -1 && tmpList[5] === -1 && tmpList[6] === -1 && tmpList[7] === -1) {
 		return false; //because all columns are full.
 	} 
-	var tmpRowList = giveRowList(tmpBoard, tmpList); /* proper row corisponding to open columns */
+	var tmpRowList = giveRowList(tmpBoard, tmpList, tmpIterations); /* proper row corisponding to open columns */
 	for (var count = 1; count <=7; count++){
 		if (tmpList[count] === 0){
 			tmpBoard[count][tmpRowList[count]] = 2;
@@ -102,12 +114,13 @@ function aiMoveManager(tmpBoard, tmpIterations)
 
 function aiMovep2(tmpIterations,tmpBoard)
 {
-	var tmpList = [-1,0,0,0,0,0,0,0];
+	var tmpList = g_tmpLists[tmpIterations];
+
 	tmpList = eliminateFullColumns(tmpBoard, tmpList); /* list of columns available for moving into */
 	if (tmpList[1] === -1 && tmpList[2] === -1 && tmpList[3] === -1 && tmpList[4] === -1 && tmpList[5] === -1 && tmpList[6] === -1 && tmpList[7] === -1) {
 		return 0;
 	} else {
-		var tmpRowList = giveRowList(tmpBoard, tmpList); /* proper row corisponding to open columns */
+		var tmpRowList = giveRowList(tmpBoard, tmpList, tmpIterations); /* proper row corisponding to open columns */
 		for (var count = 1; count <=7; count++){
 			if (tmpList[count] === 0){
 				tmpBoard[count][tmpRowList[count]] = 2;
@@ -140,12 +153,13 @@ function aiMovep2(tmpIterations,tmpBoard)
 
 function aiMovep1(tmpIterations, tmpBoard)
 {
-	var tmpList = [-1,0,0,0,0,0,0,0];
+	var tmpList = g_tmpLists[tmpIterations];
+
 	tmpList = eliminateFullColumns(tmpBoard, tmpList); /* list of columns available for moving into */
-	if (tmpList[1] === -1 && tmpList[2] === -1 && tmpList[3] === -1 && tmpList[4] === -1 && tmpList[5] === -1 && tmpList[6] === -1 && tmpList[7] === -1 ) {
+	if (tmpList[1] === -1 && tmpList[2] === -1 && tmpList[3] === -1 && tmpList[4] === -1 && tmpList[5] === -1 && tmpList[6] === -1 && tmpList[7] === -1) {
 		return 0;
 	} else {
-		var tmpRowList = giveRowList(tmpBoard, tmpList); /* proper row corisponding to open columns */
+		var tmpRowList = giveRowList(tmpBoard, tmpList, tmpIterations); /* proper row corisponding to open columns */
 		for (var count = 1; count <=7; count++){
             		if (tmpList[count] === 0){
 				tmpBoard[count][tmpRowList[count]] = 1;
@@ -175,22 +189,23 @@ function aiMovep1(tmpIterations, tmpBoard)
 
 
 
-function giveRowList(tmpBoard, goodColumns)
+function giveRowList(tmpBoard, goodColumns, tmpIterations)
 {
-	var tmpRows = [0,0,0,0,0,0,0,0];
+	var tmpRows = g_tmpRowLists[tmpIterations];
 	for (var count = 1; count <= 7; count++){
 		if (goodColumns[count] === 0){
-			if (tmpBoard[count][1] === 0){
+			var colData = tmpBoard[count];
+			if (colData[1] === 0){
 				tmpRows[count] = 1;   
-			} else if (tmpBoard[count][2] === 0){
+			} else if (colData[2] === 0){
 				tmpRows[count] = 2;
-			} else if (tmpBoard[count][3] === 0){
+			} else if (colData[3] === 0){
 				tmpRows[count] = 3;
-			} else if (tmpBoard[count][4] === 0){
+			} else if (colData[4] === 0){
 				tmpRows[count] = 4;
-			} else if (tmpBoard[count][5] === 0){
+			} else if (colData[5] === 0){
 				tmpRows[count] = 5;
-			} else if (tmpBoard[count][6] === 0){
+			} else if (colData[6] === 0){
 				tmpRows[count] = 6;
 			}
 		}
@@ -205,41 +220,13 @@ function giveRowList(tmpBoard, goodColumns)
 function eliminateFullColumns(tmpBoard, tmpList)
 {
 	tmpList[0] = 0;
-	if (tmpBoard[1][6] === 0){
-		tmpList[1] = 0;
-	} else {
-		tmpList[1] = -1;
-	}
-	if (tmpBoard[2][6] === 0){
-        	tmpList[2] = 0;
-	} else {
-		tmpList[2] = -1;
-	}
-	if (tmpBoard[3][6] === 0){
-		tmpList[3] = 0;
-	} else {
-        	tmpList[3] = -1;
-	}
-	if (tmpBoard[4][6] === 0){
-		tmpList[4] = 0;
-	} else {
-		tmpList[4] = -1;
-	}
-	if (tmpBoard[5][6] === 0){
-		tmpList[5] = 0;
-	} else {
-		tmpList[5] = -1;
-	}
-	if (tmpBoard[6][6] === 0){
-		tmpList[6] = 0;
-	} else {
-		tmpList[6] = -1;
-	}
-	if (tmpBoard[7][6] === 0){
-		tmpList[7] = 0;
-	} else {
-		tmpList[7] = -1;
-	}
+	tmpList[1] = tmpBoard[1][6] === 0 ? 0 : -1;
+	tmpList[2] = tmpBoard[2][6] === 0 ? 0 : -1;
+	tmpList[3] = tmpBoard[3][6] === 0 ? 0 : -1;
+	tmpList[4] = tmpBoard[4][6] === 0 ? 0 : -1;
+	tmpList[5] = tmpBoard[5][6] === 0 ? 0 : -1;
+	tmpList[6] = tmpBoard[6][6] === 0 ? 0 : -1;
+	tmpList[7] = tmpBoard[7][6] === 0 ? 0 : -1;
 	return tmpList;
 }
 
@@ -256,24 +243,24 @@ After this, it's all code to check for a win. Very simple but very long.
 function aiCheckForWin(tmpBoard, tmpColumn, tmpPlayer)
 {
     var tmpRow = 0;
-    if (tmpBoard[tmpColumn][1] === 0){
-        tmpRow = 1;   
-    } else if (tmpBoard[tmpColumn][2] === 0){
+    var colData = tmpBoard[tmpColumn];
+    if (colData[1] === 0){
+        tmpRow = 0;
+    } else if (colData[2] === 0){
+        tmpRow = 1;
+    } else if (colData[3] === 0){
         tmpRow = 2;
-    } else if (tmpBoard[tmpColumn][3] === 0){
+    } else if (colData[4] === 0){
         tmpRow = 3;
-    } else if (tmpBoard[tmpColumn][4] === 0){
+    } else if (colData[5] === 0){
         tmpRow = 4;
-    } else if (tmpBoard[tmpColumn][5] === 0){
+    } else if (colData[6] === 0){
         tmpRow = 5;
-    } else if (tmpBoard[tmpColumn][6] === 0){
-        tmpRow = 6;
     } else {
-        tmpRow = 7;
+        tmpRow = 6;
     }
-    tmpRow = tmpRow - 1;
  
-tmpColumn = parseInt(tmpColumn);
+
  
 /*
 o###
