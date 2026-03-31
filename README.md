@@ -1,5 +1,5 @@
 # c4
-This is a single play connect four game with an advanced AI written in Javascript.
+This is a single play connect four game with an advanced game engine in client side javascript.
 
 Demo:
-[http://UnreasonablyLongDomainName.com/c4](http://UnreasonablyLongDomainName.com/c4)
+[https://lowtoast.github.io/c4/v2.html](https://lowtoast.github.io/c4/v2.html)
